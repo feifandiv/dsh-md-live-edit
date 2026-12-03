@@ -4,6 +4,22 @@ All notable changes to `@fanfan4589/dsh-md-live-edit` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.1 — 2026-12-03
+
+### Docs
+
+- Image audit under the open-source rules: the repository holds four SVGs and no
+  raster screenshots. `docs/preview.svg` (plugin detail page) and
+  `docs/how-it-works.svg` / `docs/how-it-works.zh.svg` (READMEs) are drawn
+  mock-ups with made-up data (`…/md-edit-test.md`, sample copy); `icon.svg` is
+  the original plugin glyph. Nothing shows a real workspace, session title,
+  file path, name, or amount.
+- README diagrams now load from absolute raw URLs, because npm's package page
+  does not resolve relative image paths. Both images carry an explicit
+  “illustrative mock-up / 示意图 · 虚拟数据” caption, and the in-image note was
+  updated to match.
+- Test badge corrected from 34 to 35 (the 1.1.0 interaction test).
+
 ## 1.1.0 — 2026-12-03
 
 ### Changed

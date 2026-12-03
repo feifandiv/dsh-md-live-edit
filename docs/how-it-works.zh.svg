@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="-apple-system,'PingFang SC','Segoe UI',Roboto,sans-serif">
 <rect x="0.5" y="0.5" width="1199" height="679" rx="16" fill="#f7f9fc" stroke="#dfe5ee"/>
 <text x="40" y="50" font-size="20" font-weight="600" fill="#1c2430">dsh-md-live-edit — 在侧边栏预览里直接编辑 Markdown</text>
-<text x="1160" y="50" font-size="11.5" fill="#8793a8" text-anchor="end">真实界面示意图（非截图）</text>
+<text x="1160" y="50" font-size="11.5" fill="#8793a8" text-anchor="end">示意界面 · 虚拟数据</text>
 
 <!-- ============ panel 1 ============ -->
 <rect x="40" y="76" width="352" height="416" rx="12" fill="#ffffff" stroke="#dfe5ee"/>

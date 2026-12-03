@@ -2,14 +2,16 @@
 
 [![npm](https://img.shields.io/npm/v/@fanfan4589/dsh-md-live-edit)](https://www.npmjs.com/package/@fanfan4589/dsh-md-live-edit)
 [![license](https://img.shields.io/npm/l/@fanfan4589/dsh-md-live-edit)](./LICENSE)
-[![tests](https://img.shields.io/badge/tests-34%20passing-brightgreen)](./test)
+[![tests](https://img.shields.io/badge/tests-35%20passing-brightgreen)](./test)
 
 [English](README.md) | 中文
 
 在侧边栏预览里**直接编辑** Markdown 文件：点击渲染出的任意区块，就地编辑这一块的
 Markdown 源码，整篇文档自动写回磁盘。不需要切代码模式，也不需要另开编辑器。
 
-![三步：点击区块 → 就地编辑 → ⌘↩ 保存](./docs/how-it-works.zh.svg)
+![示意界面：悬停区块 → 就地编辑 → ⌘↩ 保存](https://raw.githubusercontent.com/feifandiv/dsh-md-live-edit/main/docs/how-it-works.zh.svg)
+
+<sub>示意界面 · 虚拟数据（非真实截图）。</sub>
 
 > **定位：克制的小功能补丁。** 只新增一个预览实现和一条写盘路由；不替换内置槽位与
 > 布局，不改内核行为，不碰其他插件的数据。关掉或卸载即回到官方只读预览。

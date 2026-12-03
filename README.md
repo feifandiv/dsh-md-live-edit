@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@fanfan4589/dsh-md-live-edit)](https://www.npmjs.com/package/@fanfan4589/dsh-md-live-edit)
 [![license](https://img.shields.io/npm/l/@fanfan4589/dsh-md-live-edit)](./LICENSE)
-[![tests](https://img.shields.io/badge/tests-34%20passing-brightgreen)](./test)
+[![tests](https://img.shields.io/badge/tests-35%20passing-brightgreen)](./test)
 
 English | [中文](README.zh.md)
 
@@ -10,7 +10,9 @@ Edit Markdown files **directly in the sidebar preview**: click any rendered bloc
 edit that block's Markdown source in place, and save the whole document back to
 disk. No code mode, no separate editor.
 
-![Three panels: click a block, edit it in place, save with ⌘↩](./docs/how-it-works.svg)
+![Illustrative mock-up of three panels: hover a block, edit it in place, save with ⌘↩](https://raw.githubusercontent.com/feifandiv/dsh-md-live-edit/main/docs/how-it-works.svg)
+
+<sub>Illustrative mock-up with made-up data — not a screenshot.</sub>
 
 > **Scope: a small, restrained patch.** It adds one preview implementation and
 > one write route. It does not replace built-in slots or layout, does not change
