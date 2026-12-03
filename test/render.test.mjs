@@ -114,3 +114,15 @@ test('a document with many formatted paragraphs completes without duplicates', (
   assert.equal(nodesOfType(doc, 'strong').length, 1000);
   assert.equal(nodesOfType(doc, 's').length, 1000);
 });
+
+test('a plain click stays native; editing comes from the hover pencil', () => {
+  const doc = documentTree(loadBody()('Some **text** here'));
+  const views = nodesOfType(doc, 'div').filter((node) => node.props && node.props.className === 'mdle-view');
+  assert.equal(views.length, 1, 'one rendered block view');
+  assert.equal(views[0].props.onClick, undefined,
+    'click must keep selecting text / annotating instead of opening the editor');
+  const pencils = nodesOfType(doc, 'button').filter((node) => node.props && node.props.className === 'mdle-pencil');
+  assert.equal(pencils.length, 1, 'one hover pencil per block');
+  assert.equal(typeof pencils[0].props.onClick, 'function');
+  assert.ok(pencils[0].props['aria-label'], 'the pencil needs an accessible name');
+});

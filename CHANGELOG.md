@@ -4,6 +4,30 @@ All notable changes to `@fanfan4589/dsh-md-live-edit` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.0 — 2026-12-03
+
+### Changed
+
+- **Editing no longer hijacks plain clicks.** A rendered block used to switch to
+  its editor on any click, which made text selection impossible and therefore
+  broke annotation (`划词选不中`); the only workaround was switching the renderer
+  to the read-only Markdown view, losing editing. Now a click selects text as
+  usual — drag-selection, double-click word selection, links and the annotation
+  tool all work — and editing starts from a ✎ pencil that appears on the block's
+  right edge on hover (always visible on touch devices, keyboard-focusable).
+- The header hint reads "Hover a block, click ✎ to edit" (`悬停段落，点右侧 ✎ 编辑`).
+
+### Docs
+
+- `README.md` / `README.zh.md` and both how-it-works diagrams updated for the
+  hover-pencil interaction; the capability matrix now states that text selection
+  and annotation stay native.
+
+### Tests
+
+- `test/render.test.mjs` asserts a block view carries no click handler and that
+  each editable block exposes exactly one accessible pencil button. 35 cases.
+
 ## 1.0.5 — 2026-11-17
 
 ### Docs

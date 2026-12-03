@@ -425,7 +425,11 @@ window.__ModuleLoader__.load({
 .mdle-block-blank { min-height: 10px; }
 .mdle-blank-line { min-height: 10px; cursor: text; border-radius: 4px; }
 .mdle-blank-line:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.12)); }
-.mdle-view { cursor: text; border-radius: 6px; padding: 1px 6px; margin: 0 -6px; }
+.mdle-view { position: relative; border-radius: 6px; padding: 1px 6px; margin: 0 -6px; }
+.mdle-pencil { position: absolute; top: 0; right: 2px; width: 24px; height: 24px; padding: 0; border: .5px solid var(--dsw-alias-border-l2, rgba(128,128,128,.35)); border-radius: 6px; background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,.14)); color: var(--dsw-alias-label-secondary); cursor: pointer; opacity: 0; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; transition: opacity .12s ease; }
+.mdle-block:hover .mdle-pencil, .mdle-pencil:focus-visible { opacity: 1; }
+.mdle-pencil:hover { background: var(--dsw-alias-bg-layer-3, rgba(128,128,128,.22)); color: var(--dsw-alias-label-primary); }
+@media (hover: none) { .mdle-pencil { opacity: .6; } }
 .mdle-block:not(.mdle-block-active):hover .mdle-view { background: var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,.12)); }
 .mdle-block-active { background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,.08)); padding: 4px 6px; margin: 0 -6px; }
 .mdle-p { margin: 4px 0; white-space: normal; overflow-wrap: anywhere; }
@@ -634,14 +638,31 @@ window.__ModuleLoader__.load({
           }, activeExisting
             ? h(BlockEditor, editProps(index, false, block.source))
             : h('div', {
+              // A plain click must stay native so text selection, annotation,
+              // links and double-click word selection keep working. Editing is
+              // triggered from the hover pencil instead.
               className: 'mdle-view',
-              title: editable ? labels.clickToEdit : undefined,
-              onClick: (e) => {
-                if (!editable || editing) return;
-                if (e.target.closest('a,img,button,textarea')) return;
-                setEditing({ index, isNew: false });
-              },
-            }, renderBlock(block, 'b' + index))));
+              'data-mdle-block': true,
+            }, [
+              renderBlock(block, 'b' + index),
+              editable ? h('button', {
+                key: 'pencil',
+                type: 'button',
+                className: 'mdle-pencil',
+                'aria-label': labels.clickToEdit,
+                title: labels.clickToEdit,
+                onClick: (event) => {
+                  event.stopPropagation();
+                  if (editing) return;
+                  setEditing({ index, isNew: false });
+                },
+              }, h('svg', {
+                viewBox: '0 0 16 16', width: 14, height: 14, 'aria-hidden': true, focusable: false,
+              }, h('path', {
+                d: 'M11.2 1.8l3 3L5.1 13.9 2 14.4l.5-3.1z',
+                fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-linejoin': 'round',
+              }))) : null,
+            ])));
         });
         if (editing && editing.isNew && editing.index >= blocks.length) {
           children.push(h(BlockEditor, { key: 'new-end', ...editProps(blocks.length, true, '') }));
@@ -705,7 +726,7 @@ window.__ModuleLoader__.load({
         'viewer.label': 'Editable Markdown',
         'mode.edit': 'Editable',
         'mode.readonly': 'Read-only',
-        'hint': 'Click any block to edit it in place · ⌘↩ saves',
+        'hint': 'Hover a block, click ✎ to edit · ⌘↩ saves',
         'edit.placeholder': 'Markdown source of this block…',
         'edit.save': 'Save',
         'edit.cancel': 'Cancel',
@@ -713,7 +734,7 @@ window.__ModuleLoader__.load({
         'edit.insertAfter': 'Insert below',
         'edit.delete': 'Delete',
         'edit.addBlock': 'Add block',
-        'edit.clickToEdit': 'Click to edit this block',
+        'edit.clickToEdit': 'Edit this block',
         'edit.clickToAdd': 'Click to add a block',
         'status.saving': 'Saving…',
         'status.saved': 'Saved',
@@ -728,7 +749,7 @@ window.__ModuleLoader__.load({
         'viewer.label': 'Markdown 可编辑',
         'mode.edit': '可编辑',
         'mode.readonly': '只读',
-        'hint': '点击任意段落就地编辑 · ⌘↩ 保存',
+        'hint': '悬停段落，点右侧 ✎ 编辑 · ⌘↩ 保存',
         'edit.placeholder': '该块的 Markdown 源码…',
         'edit.save': '保存',
         'edit.cancel': '取消',
@@ -736,7 +757,7 @@ window.__ModuleLoader__.load({
         'edit.insertAfter': '下方插入',
         'edit.delete': '删除',
         'edit.addBlock': '添加块',
-        'edit.clickToEdit': '点击编辑此块',
+        'edit.clickToEdit': '编辑此块',
         'edit.clickToAdd': '点击在此添加段落',
         'status.saving': '保存中…',
         'status.saved': '已保存',

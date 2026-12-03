@@ -33,8 +33,10 @@ selected by default; the renderer dropdown still offers the built-in read-only
 1. Open any `.md` file in the right Sidebar (file tree, or `Mod+P` → files page).
 2. The document renders as blocks. The header shows the **Markdown 可编辑 /
    Editable Markdown** renderer, and the body carries a green **可编辑** chip.
-3. **Click a block** → it becomes a small editor holding that block's exact
-   Markdown source. Everything else stays rendered.
+3. **Hover a block, then click its ✎ pencil** → that block becomes a small
+   editor holding its exact Markdown source. Everything else stays rendered.
+   Plain clicks are never hijacked: text selection, double-click word selection,
+   links, and annotation keep working in the rendered view.
 4. Press `⌘/Ctrl + Enter` (or click **Save**) to write the document back.
    `Esc` / **Cancel** discards the edit for that block.
 5. The editor toolbar also inserts a block above or below, and deletes the block
@@ -62,6 +64,9 @@ Save, and the rendered table updates.
 ## Advantages
 
 - **Stay in the rendered view.** No mode switch, no full-document source view.
+- **Coexists with selection and annotation.** Clicking a block only selects
+  text; editing starts from an explicit pencil, so annotation tools and links
+  are never blocked by the editor.
 - **Source fidelity.** Every block keeps its exact source lines; editing one
   block rebuilds the file byte-for-byte around it, so untouched formatting,
   frontmatter, and spacing survive.
@@ -106,6 +111,7 @@ Save, and the rendered table updates.
 | Block actions | edit, delete, insert above, insert below, append at end |
 | Save | `⌘/Ctrl+Enter`, Save button; whole document |
 | Conflict handling | external-change banner, reload or keep |
+| Text selection & annotation | always native; clicks are not intercepted |
 | Renderer | default; dropdown switches to built-in Markdown / Code / Plain text |
 | Locales | English, 中文 |
 
