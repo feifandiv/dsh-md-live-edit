@@ -8,11 +8,12 @@ focused bug report or a small, tested change.
 - **Keep the patch restrained.** The plugin adds one preview implementation and
   one write route. Do not replace built-in slots or layout, change kernel
   behaviour, or touch other plugins' data.
-- **Never bypass the Host.** The write route must ask
-  `connection.requestRejection(req)` before anything else and fail closed when
-  the Host does not expose it. Writes must go through `ctx.fs.writeText` with a
-  policy resolved by `sandboxPolicy.resolve({ session })`; do not write to disk
-  directly, and do not widen a `read-only` session.
+- **Never bypass the Host.** Register the write route with `auth: 'required'`
+  and let the Host WebServer/Connection own admission (Host/Origin fence plus
+  credential check); do not add a second gate inside the handler. Writes must go
+  through `ctx.fs.writeText` with a policy resolved by
+  `sandboxPolicy.resolve({ session })`; do not write to disk directly, and do not
+  widen a `read-only` session.
 - **No new runtime dependencies.** The client half is plain JavaScript served by
   the DSH module loader (React comes from the loader).
 - **The client module id must equal the package name.**

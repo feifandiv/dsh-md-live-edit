@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@fanfan4589/dsh-md-live-edit)](https://www.npmjs.com/package/@fanfan4589/dsh-md-live-edit)
 [![license](https://img.shields.io/npm/l/@fanfan4589/dsh-md-live-edit)](./LICENSE)
-[![tests](https://img.shields.io/badge/tests-35%20passing-brightgreen)](./test)
+[![tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)](./test)
 
 [English](README.md) | 中文
 
@@ -63,8 +63,9 @@ frontmatter（`---` 块）同样可以点开编辑。
 - **整篇安全**：大文件会先把剩余分页读完再允许编辑，保存不可能只写回第一页。
 - **尊重沙箱**：写盘走组合 `fs`，带上当前会话策略（`sandboxPolicy.resolve({ session })`）；
   `只读` 会话会被拒绝，而不是被放宽。
-- **路由有准入**：写盘路由先问 `connection.requestRejection`（Host/Origin 围栏 + 浏览器
-  会话），被拒时既不读请求体也不碰文件系统。
+- **路由有准入**：写盘路由声明 `auth: 'required'`；Host/Origin 围栏与凭据校验由宿主的
+  WebServer/Connection 统一完成，未认证请求在进入 handler 之前就被宿主拒绝，既不读请求体
+  也不碰文件系统。
 - **与宿主一致**：只用主题 token；中英双语，跟随 `ctx.locale` 实时切换。
 
 ## 劣势（如实）
@@ -77,8 +78,8 @@ frontmatter（`---` 块）同样可以点开编辑。
   嵌套引用样式不渲染——但源码完整、照样可编辑。
 - **整文件写回**：一次保存重写整个文件；编辑期间的外部修改会作为冲突提示，但没有
   逐行 patch 传输。
-- **版本下限**：需要 DSH `>=0.2.2-rc.1`（`connection` 服务提供 `requestRejection`
-  的版本线）。更老的 Host 上路由按 `401` 关闭，而不是开放无守卫的写入口。
+- **版本下限**：需要 DSH `>=0.2.2-rc.2`（`WebRoute.auth` 默认 `required` 的版本线；
+  `0.3.0-rc.1` 已验证可用）。更早的 Host 没有路由级 `auth`，装上也守不住写入口。
 - **保存受会话模式约束**：`只读` 会话里预览可点开，但保存会被沙箱拒绝并显示原因。
 
 ## 能力矩阵

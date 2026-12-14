@@ -4,6 +4,33 @@ All notable changes to `@fanfan4589/dsh-md-live-edit` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.2 — 2026-12-14
+
+### Fixed
+
+- **Saving in the sidebar preview failed with `HTTP 401`.** The Host write route
+  gated itself on `ctx.connection.requestRejection`, but that method was removed
+  from Connection in the `0.2.2-rc.2` line. On a `0.3.0-rc.1` Host the lookup is
+  permanently `undefined`, so the plugin's own fail-closed branch answered `401`
+  for every save — regardless of file content, sandbox mode, or another app
+  holding the file. The route now declares `auth: 'required'` and lets the Host's
+  WebServer ask Connection (through the `webserver/authorize` event) for the
+  Host/Origin fence and credential check before the handler runs; this plugin no
+  longer keeps a second gate.
+- `inject` no longer lists `connection` — only `webServer` and `fs` remain — so
+  the Host half loads against the current Connection shape.
+- `engines.dsh` is now `>=0.2.2-rc.2 <0.4.0`. Earlier lines have no route-level
+  `auth`; on them declaring it would be ignored and the write route would be
+  reachable unauthenticated.
+
+### Tests
+
+- The gate suite asserts the registered route declares `auth: 'required'` and
+  that `inject` contains `webServer`/`fs` but not `connection`. The
+  `requestRejection` mock and its rejection cases are gone; the method,
+  content-type, body, field, sandbox, policy-resolution, deployment-fallback, and
+  read-only cases all still run. 32 tests pass.
+
 ## 1.1.1 — 2026-12-03
 
 ### Docs

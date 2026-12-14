@@ -64,4 +64,5 @@ DSH) after changing `index.js`; refresh the page after changing `client.js`.
 - Use only the machine's logged-in npm credentials; never extract or paste
   tokens into files.
 - `engines.dsh` must include the DSH version you tested against. The write route
-  depends on `connection.requestRejection`, available since `0.2.2-rc.1`.
+  depends on route-level `auth` (default `required`), available since
+  `0.2.2-rc.2`; `0.3.0-rc.1` is the currently verified line.

@@ -7,9 +7,14 @@
  * offers a small authenticated HTTP endpoint that resolves the Session
  * workspace (the same header lookup the workspace-files service performs)
  * and writes through the composed `fs`, keeping its sandbox enforcement.
+ *
+ * Admission is the Host's job, not this plugin's: the route declares
+ * `auth: 'required'`, so the WebServer asks Connection (through the
+ * `webserver/authorize` event) for the Host/Origin fence and the credential
+ * check before this handler runs, and answers 401/403 itself.
  */
 
-export const inject = ['webServer', 'connection', 'fs'];
+export const inject = ['webServer', 'fs'];
 
 const ROUTE = '/dsh-md-live-edit/api/write';
 const MAX_BODY_BYTES = 32 * 1024 * 1024;
@@ -74,24 +79,8 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: ROUTE,
+    auth: 'required',
     handler: async (req, res) => {
-      // Host/Origin fence + browser authentication, the same gate every
-      // other authenticated Host route asks `connection` for. `authorizeIndex`
-      // only serves index.html with a launch token, so it is not this route's gate.
-      const requestRejection = ctx.connection.requestRejection;
-      if (typeof requestRejection !== 'function') {
-        // Fail closed on a Host without the fence rather than serving an
-        // unauthenticated write route.
-        res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end('Unauthorized');
-        return;
-      }
-      const rejection = requestRejection.call(ctx.connection, req);
-      if (rejection !== undefined) {
-        res.writeHead(rejection, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end(rejection === 401 ? 'Unauthorized' : 'Forbidden');
-        return;
-      }
       if (req.method !== 'POST') { sendJson(res, 405, { ok: false, error: 'POST required' }); return; }
       if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
         sendJson(res, 415, { ok: false, error: 'application/json required' }); return;

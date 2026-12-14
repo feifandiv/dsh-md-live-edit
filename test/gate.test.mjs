@@ -1,7 +1,8 @@
 /**
- * Host-half tests: the write route must apply the same Host/Origin fence and
- * browser authentication that every other authenticated Host route asks
- * `connection` for, and must do nothing else when that gate rejects it.
+ * Host-half tests: the write route declares `auth: 'required'`, so the Host's
+ * WebServer/Connection pair performs the Host/Origin fence and credential
+ * check before the handler runs. These tests cover that declaration plus the
+ * handler's own method, content-type, body, field, and sandbox behaviour.
  *
  * Run with: node --test test/
  */
@@ -17,13 +18,13 @@ const LIVE_SESSION = { header: { cwd: CWD } };
 
 /**
  * Build a plugin context and run apply(), capturing the registered route.
- * @param {object} options - rejection value returned by requestRejection, and fs overrides.
- * @returns the captured handler plus spies for every side effect we forbid on rejection.
+ * @param {object} options - fs overrides and session liveness.
+ * @returns the captured route/handler plus spies for filesystem side effects.
  */
-function mount({ rejection, writeImpl, resolveImpl, withoutFence = false, live = true, resolvePolicy } = {}) {
+function mount({ writeImpl, resolveImpl, live = true, resolvePolicy } = {}) {
   const state = {
     handler: undefined,
-    rejections: 0,
+    route: undefined,
     resolved: [],
     written: [],
     policyRequests: [],
@@ -56,12 +57,6 @@ function mount({ rejection, writeImpl, resolveImpl, withoutFence = false, live =
         state.written.push({ target, content, policy });
         if (writeImpl) return writeImpl(target, content, policy);
         return { operation: 'update', version: 'v2' };
-      },
-    },
-    connection: withoutFence ? {} : {
-      requestRejection() {
-        state.rejections += 1;
-        return rejection;
       },
     },
     webServer: {
@@ -120,64 +115,19 @@ function makeResponse() {
 
 const validBody = { sessionId: SESSION_ID, path: 'notes.md', content: '# Edited\n' };
 
-test('declares the connection service it gates on', () => {
-  assert.ok(inject.includes('connection'));
-  assert.ok(inject.includes('webServer'));
-  assert.ok(inject.includes('fs'));
+test('declares only the services it needs, and not connection', () => {
+  assert.ok(inject.includes('webServer'), 'the route needs the WebServer');
+  assert.ok(inject.includes('fs'), 'writes go through the composed fs');
+  assert.ok(!inject.includes('connection'),
+    'admission belongs to the Host WebServer/Connection pair, not this plugin');
 });
 
-test('403 rejection: returns before reading the body and never touches the filesystem', async () => {
-  const { state, handler } = mount({ rejection: 403 });
-  const { req, flags } = makeRequest({ body: validBody });
-  const res = makeResponse();
-
-  await handler(req, res);
-
-  assert.equal(state.rejections, 1, 'the fence must be consulted exactly once');
-  assert.equal(res.status, 403);
-  assert.equal(res.payload, 'Forbidden');
-  assert.equal(flags.bodyRead, false, 'a rejected request must not have its body consumed');
-  assert.deepEqual(state.resolved, [], 'fs.resolve must not run for a rejected request');
-  assert.deepEqual(state.written, [], 'fs.writeText must not run for a rejected request');
-  assert.deepEqual(state.policyRequests, [], 'a rejected request must not resolve a sandbox policy');
-});
-
-test('401 rejection: returns Unauthorized without reading the body or writing', async () => {
-  const { state, handler } = mount({ rejection: 401 });
-  const { req, flags } = makeRequest({ body: validBody });
-  const res = makeResponse();
-
-  await handler(req, res);
-
-  assert.equal(res.status, 401);
-  assert.equal(res.payload, 'Unauthorized');
-  assert.equal(flags.bodyRead, false);
-  assert.deepEqual(state.resolved, []);
-  assert.deepEqual(state.written, []);
-});
-
-test('rejection wins over method and content-type checks', async () => {
-  const { state, handler } = mount({ rejection: 403 });
-  const { req, flags } = makeRequest({ method: 'GET', headers: {} });
-  const res = makeResponse();
-
-  await handler(req, res);
-
-  assert.equal(res.status, 403, 'the fence must be applied first');
-  assert.equal(flags.bodyRead, false);
-  assert.deepEqual(state.written, []);
-});
-
-test('a Host without requestRejection fails closed instead of serving the route', async () => {
-  const { handler } = mount({ rejection: undefined, withoutFence: true });
-  const { req, flags } = makeRequest({ body: validBody });
-  const res = makeResponse();
-
-  await handler(req, res);
-
-  assert.equal(res.status, 401);
-  assert.equal(res.payload, 'Unauthorized');
-  assert.equal(flags.bodyRead, false);
+test('registers an exact POST route that declares auth required', () => {
+  const { state } = mount();
+  assert.equal(state.route.kind, 'exact');
+  assert.equal(state.route.path, '/dsh-md-live-edit/api/write');
+  assert.equal(state.route.auth, 'required',
+    'auth must be explicit so the Host gate runs before the handler');
 });
 
 test('allowed request writes the file and reports the outcome', async () => {

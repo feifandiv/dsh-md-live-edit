@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@fanfan4589/dsh-md-live-edit)](https://www.npmjs.com/package/@fanfan4589/dsh-md-live-edit)
 [![license](https://img.shields.io/npm/l/@fanfan4589/dsh-md-live-edit)](./LICENSE)
-[![tests](https://img.shields.io/badge/tests-35%20passing-brightgreen)](./test)
+[![tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)](./test)
 
 English | [中文](README.zh.md)
 
@@ -77,9 +77,10 @@ Save, and the rendered table updates.
 - **Sandbox respected.** Writes go through the composed `fs` with the session's
   own policy (`sandboxPolicy.resolve({ session })`); a `read-only` session is
   refused rather than widened.
-- **Admission-gated route.** The write route asks
-  `connection.requestRejection` (Host/Origin fence + browser session) before it
-  reads a body; a rejected request touches neither the body nor the filesystem.
+- **Admission-gated route.** The write route declares `auth: 'required'`; the
+  Host's WebServer/Connection performs the Host/Origin fence and credential
+  check before the handler runs, so an unauthenticated request touches neither
+  the body nor the filesystem.
 - **Matches the host.** Theme tokens only; bilingual (English / 中文); follows
   `ctx.locale` and switches live.
 
@@ -97,9 +98,9 @@ Save, and the rendered table updates.
 - **Whole-file writes.** A save rewrites the file; concurrent external writes are
   detected while you edit and surfaced as a conflict, but there is no per-line
   patch transport.
-- **Version floor.** Requires DSH `>=0.2.2-rc.1` (the release line whose
-  `connection` service exposes `requestRejection`). On an older Host the route
-  fails closed with `401` rather than serving an unguarded write.
+- **Version floor.** Requires DSH `>=0.2.2-rc.2` (the release line where
+  `WebRoute.auth` defaults to `required`; verified on `0.3.0-rc.1`). Earlier
+  Hosts have no route-level `auth` and cannot guard this write route.
 - **Save mode follows the session.** In `read-only` sessions the preview is
   editable locally but the save is refused with the sandbox reason.
 
